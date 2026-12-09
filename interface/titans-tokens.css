@@ -1,19 +1,122 @@
-/* Cores oficiais: MIV Titans */
+/* Paleta oficial — Manual de Identidade Visual (MIV) Titans, pp. 2 e 9 */
 :root {
+  /* Cores principais (Logotipo de Batalha) */
   --titans-red: #c72612;
-  --titans-gold: #d0830f;
   --titans-wine: #560204;
+  --titans-gold: #d0830f;
+
+  /* Cores secundárias */
+  --white: #ffffff;
+  --black: #000000;
+
+  /* Cores complementares oficiais (terrosas e sóbrias) */
   --titans-brown: #1a0001;
   --titans-orange: #d66a2a;
   --titans-salmon: #d7604c;
-  --white: #ffffff;
-  --black: #000000;
-  --color-background: var(--titans-brown);
-  --color-surface: var(--titans-wine);
-  --color-text: var(--white);
-  --color-video-background: var(--black);
-  --color-stop: var(--titans-red);
-  --color-on-stop: var(--white);
-  --color-action: var(--titans-gold);
-  --color-on-action: var(--black);
+
+  /* Tipografia auto-hospedada (100% offline na rede BALLOONE_G5) */
+  --font-display: 'Chakra Petch', 'IBM Plex Sans', system-ui, sans-serif;
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', monospace;
+
+  /* Ritmo de espaçamento (base 4/8px) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Raios e movimento */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+
+  /* Tema padrão: Escuro MIV (foco no vídeo FPV em bancada/sombra) */
+  color-scheme: dark;
+  --bg-canvas: var(--titans-brown);
+  --bg-header: #260304;
+  --bg-surface: #2d0507;
+  --bg-surface-raised: #3c080a;
+  --bg-control: #3a0709;
+  --bg-control-hover: var(--titans-wine);
+  --bg-control-disabled: #230405;
+  --bg-input: #140001;
+  --bg-video: var(--black);
+  --bg-camera-bar: #220304;
+  --bg-hud: rgba(26, 0, 1, 0.88);
+  --bg-keycap: rgba(255, 255, 255, 0.12);
+
+  --ink-primary: var(--white);
+  --ink-secondary: #e7c9c4;
+  --ink-on-dark-muted: #e7c9c4;
+  --ink-muted: #c9a19b;
+  --ink-disabled: #9b736e;
+  --ink-on-gold: var(--black);
+  --ink-on-red: var(--white);
+  --ink-on-wine: var(--white);
+
+  --border-subtle: #5a1c1e;
+  --border-strong: #8c3733;
+  --border-control: #7d2c2a;
+  --border-control-disabled: #3e1416;
+
+  --action-primary: var(--titans-gold);
+  --action-primary-hover: #e2951e;
+  --action-stop: var(--titans-red);
+  --action-stop-hover: #df301a;
+
+  --state-ready: var(--titans-gold);
+  --state-warn: var(--titans-orange);
+  --state-fault: var(--titans-salmon);
+  --focus-ring: var(--titans-gold);
+
+  --shadow-control: 0 2px 6px rgba(0, 0, 0, 0.36);
+  --shadow-drawer: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+
+/* Tema Claro: Alto Contraste MIV (operação sob sol direto às 10h) */
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg-canvas: var(--white);
+  --bg-header: var(--titans-wine);
+  --bg-surface: #f7f4f2;
+  --bg-surface-raised: var(--white);
+  --bg-control: var(--white);
+  --bg-control-hover: #f9ebe8;
+  --bg-control-disabled: #ebe5e2;
+  --bg-input: var(--white);
+  --bg-video: var(--black);
+  --bg-hud: rgba(26, 0, 1, 0.92);
+  --bg-keycap: rgba(86, 2, 4, 0.1);
+
+  --ink-primary: var(--black);
+  --ink-secondary: #3b1718;
+  --ink-muted: #5b3738;
+  --ink-disabled: #6a5656;
+  --ink-on-gold: var(--black);
+  --ink-on-red: var(--white);
+  --ink-on-wine: var(--white);
+
+  --border-subtle: #d4c4c0;
+  --border-strong: var(--titans-wine);
+  --border-control: var(--titans-wine);
+  --border-control-disabled: #c6b6b2;
+
+  --action-primary: var(--titans-gold);
+  --action-primary-hover: #ba730a;
+  --action-stop: var(--titans-red);
+  --action-stop-hover: #a51e0e;
+
+  --state-ready: #945900;
+  --state-warn: #a74c15;
+  --state-fault: var(--titans-red);
+  --focus-ring: var(--titans-gold);
+
+  --shadow-control: 0 2px 0 rgba(86, 2, 4, 0.25);
+  --shadow-drawer: 0 10px 24px rgba(26, 0, 1, 0.14);
 }
