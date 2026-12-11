@@ -102,7 +102,7 @@
         <div class="field">
           <label for="token">Token de controle</label>
           <div class="input-with-action">
-            <input id="token" type="password" autocomplete="off" placeholder="Padrão do firmware: balloone" maxlength="64" aria-describedby="form-error">
+            <input id="token" type="password" autocomplete="off" value="balloone" placeholder="Padrão do firmware: balloone" maxlength="64" aria-describedby="form-error">
             <button type="button" id="toggle-token" class="icon-btn input-action" aria-label="Mostrar token" aria-pressed="false" title="Mostrar ou ocultar token">
               <svg class="icon icon-sm" aria-hidden="true"><use href="#eye"/></svg>
             </button>
@@ -263,7 +263,7 @@
       <div class="drawer-header">
         <div>
           <h2 id="diagnostics-title">Diagnóstico da sessão</h2>
-          <p>Telemetria real dos últimos 200 ACK recebidos do firmware (watchdog configurado em 350 ms).</p>
+          <p>Telemetria real dos últimos 200 ACK recebidos do firmware (o robô para os motores após 500 ms sem comando).</p>
         </div>
         <div class="drawer-actions">
           <button type="button" id="export" class="quiet compact" disabled>Exportar CSV</button>

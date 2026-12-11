@@ -124,8 +124,8 @@ function requestVideo() {
   videoState = 'requested';
   videoResolution = '';
   video.hidden = false;
-  video.src = `http://${activeHost}/stream?session=${Date.now()}`;
-  connection.log('info', `Solicitando vídeo em http://${activeHost}/stream`);
+  video.src = `http://${activeHost}:82/stream?session=${Date.now()}`;
+  connection.log('info', `Solicitando vídeo em http://${activeHost}:82/stream`);
   renderVideo();
   renderEvents();
 }

@@ -8,6 +8,7 @@
 #include <ctype.h>
 #include <stdlib.h>
 #include <string.h>
+#include "paginas.h"  // gerado por "npm run firmware"; ver firmware/gerar-paginas.mjs
 
 #ifndef BALLOONE_AP_PASSWORD
 #define BALLOONE_AP_PASSWORD "123456789"
@@ -16,10 +17,15 @@
 #define BALLOONE_CONTROL_TOKEN "balloone"
 #endif
 static const char* SSID="BALLOONE_G5";
-static constexpr uint32_t TIMEOUT_MS=350; // Provisorio; nao validado.
+// Sem comando por STOP_MS: os motores param, mas a conexao continua.
+// Sem comando por SESSION_MS: a conexao cai, para outro aparelho poder entrar.
+static constexpr uint32_t STOP_MS=500;
+static constexpr uint32_t SESSION_MS=5000;
 static constexpr uint8_t NO_OWNER=255;
 WebSocketsServer ws(81);
-httpd_handle_t streamServer=nullptr;
+// Porta 80: paginas da interface. Porta 82: video. Ficam separados porque o
+// /stream nunca termina e prenderia o servidor, que atende um pedido por vez.
+httpd_handle_t pageServer=nullptr,streamServer=nullptr;
 uint8_t owner=NO_OWNER;
 uint32_t lastRx=0,lastSeq=0;
 bool hasSeq=false,armed=false;
@@ -47,7 +53,7 @@ char desired[8]="STOP";
 #define MOTOR_IN2_PIN 14   // ponte H, motor P1
 #define MOTOR_IN3_PIN 32   // ponte H, motor P2
 #define MOTOR_IN4_PIN 33   // ponte H, motor P2
-#define LED_CONEXAO_PIN 2  // LED vermelho, com resistor de 330 ohms
+#define LED_CONEXAO_PIN 2  // LED branco, com resistor de 330 ohms
 
 // Ajustes da montagem. Se o teste mostrar o contrario, troque 0 por 1 e grave de novo.
 #define TROCA_LADOS 0  // 0: P1 e a roda esquerda. 1: P1 e a roda direita.
@@ -120,8 +126,24 @@ void onWs(uint8_t client,WStype_t type,uint8_t* payload,size_t len){
   ws.sendTXT(client,reply);
 }
 
+// Entrega um arquivo de paginas.h. "/" vira "/index.html" e "/simples" vira "/simples/index.html".
+esp_err_t pageHandler(httpd_req_t* req){
+  char path[128];size_t n=strcspn(req->uri,"?");
+  if(n==0 || n>=sizeof(path)-12){httpd_resp_send_404(req);return ESP_OK;}
+  memcpy(path,req->uri,n);path[n]='\0';
+  if(path[n-1]=='/')strcat(path,"index.html");
+  else if(!strchr(strrchr(path,'/'),'.'))strcat(path,"/index.html");
+  for(const Pagina& p:PAGINAS){
+    if(strcmp(p.caminho,path))continue;
+    httpd_resp_set_type(req,p.tipo);
+    httpd_resp_set_hdr(req,"Content-Encoding","gzip");
+    return httpd_resp_send(req,(const char*)p.dados,p.tamanho);
+  }
+  httpd_resp_send_404(req);return ESP_OK;
+}
 esp_err_t streamHandler(httpd_req_t* req){
   httpd_resp_set_type(req,"multipart/x-mixed-replace;boundary=frame");
+  httpd_resp_set_hdr(req,"Access-Control-Allow-Origin","*");
   // Video nao autenticado: rede AP privada e isolamento fisico sao obrigatorios.
   while(true){
     camera_fb_t* fb=esp_camera_fb_get();if(!fb)return ESP_FAIL;
@@ -156,15 +178,24 @@ void setup(){
   if(!WiFi.softAP(SSID,BALLOONE_AP_PASSWORD,6,0,1)){Serial.println("AP_ERROR");return;}
   Serial.print("IP=");Serial.println(WiFi.softAPIP());
   ws.begin();ws.onEvent(onWs);
-  if(cameraResult==ESP_OK){httpd_config_t cfg=HTTPD_DEFAULT_CONFIG();cfg.server_port=80;cfg.stack_size=8192;
+  // A placa tem 16 conexoes ao todo: os limites abaixo deixam espaco para o WebSocket.
+  // lru_purge_enable: com o limite cheio, fecha a conexao parada ha mais tempo.
+  httpd_config_t pageCfg=HTTPD_DEFAULT_CONFIG();pageCfg.server_port=80;pageCfg.max_open_sockets=5;
+  pageCfg.lru_purge_enable=true;pageCfg.uri_match_fn=httpd_uri_match_wildcard;
+  httpd_uri_t pageUri={};pageUri.uri="/*";pageUri.method=HTTP_GET;pageUri.handler=pageHandler;
+  if(httpd_start(&pageServer,&pageCfg)!=ESP_OK || httpd_register_uri_handler(pageServer,&pageUri)!=ESP_OK)Serial.println("PAGE_SERVER_ERROR");
+  if(cameraResult==ESP_OK){httpd_config_t cfg=HTTPD_DEFAULT_CONFIG();cfg.server_port=82;cfg.ctrl_port=32769;cfg.stack_size=8192;
+    cfg.max_open_sockets=2;cfg.lru_purge_enable=true;
     if(httpd_start(&streamServer,&cfg)==ESP_OK){httpd_uri_t uri={};uri.uri="/stream";uri.method=HTTP_GET;uri.handler=streamHandler;
       if(httpd_register_uri_handler(streamServer,&uri)!=ESP_OK)Serial.println("STREAM_REGISTER_ERROR");}
   }
 }
 void loop(){
   // A parada precede o processamento de mensagens em caso de atraso.
-  if(owner!=NO_OWNER && (uint32_t)(millis()-lastRx)>TIMEOUT_MS){
-    resetSession();Serial.println("FAILSAFE_TIMEOUT");ws.disconnect();
+  if(owner!=NO_OWNER){
+    uint32_t idle=millis()-lastRx;
+    if(idle>SESSION_MS){resetSession();Serial.println("FAILSAFE_TIMEOUT");ws.disconnect();}
+    else if(idle>STOP_MS && strcmp(desired,"STOP")){Serial.println("FAILSAFE_STOP");applyMotor("STOP");}
   }
   ws.loop();
   // LED de conexao aceso enquanto um piloto controla o robo.

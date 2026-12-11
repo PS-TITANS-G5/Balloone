@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, test, type Page, type WebSocketRoute } from '@playwright/test';
 
 const token = 'token-de-teste';
-const streamUrl = /^http:\/\/192\.168\.4\.1\/stream\?/;
+const streamUrl = /^http:\/\/192\.168\.4\.1:82\/stream\?/;
 
 async function openConnection(page: Page) {
   const commands: string[] = [];
@@ -55,7 +55,7 @@ test('informa a recusa do token e mantém o movimento bloqueado', async ({ page 
   await expect(page.getByRole('button', { name: 'Frente, manter pressionado' })).toBeDisabled();
 });
 
-test('bloqueia o controle se os ACKs deixam de chegar e permite reconexão rápida', async ({ page }) => {
+test('mantém a conexão em falhas curtas, bloqueia após 5 s sem ACK e permite reconexão rápida', async ({ page }) => {
   const { commands, robot } = await openConnection(page);
   const forward = page.getByRole('button', { name: 'Frente, manter pressionado' });
   robot.send('ACK:1:0:STOP');
@@ -64,6 +64,9 @@ test('bloqueia o controle se os ACKs deixam de chegar e permite reconexão rápi
   await expect.poll(() => commands.at(-1)).toBe(`${token},2,FWD`);
 
   await page.clock.runFor(400);
+  await expect(forward).toBeEnabled();
+
+  await page.clock.runFor(4800);
   await expect(page.getByText('Falha de conexão', { exact: true })).toBeVisible();
   await expect(forward).toBeDisabled();
   await page.keyboard.up('ArrowUp');
