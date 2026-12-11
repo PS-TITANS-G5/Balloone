@@ -13,7 +13,7 @@ config:
 ---
 flowchart LR
   subgraph piloto["Piloto"]
-    NB["Notebook<br>(interface no navegador)"]
+    NB["Celular ou notebook<br>(navegador)"]
   end
 
   subgraph robo["Robô"]
@@ -26,7 +26,7 @@ flowchart LR
     ME["Motor esquerdo"]
     MD["Motor direito"]
     LV["LED verde<br>(ligado)"]
-    LR["LED vermelho<br>(conexão)"]
+    LR["LED branco<br>(conexão)"]
   end
 
   BAT ==> CHV
@@ -41,12 +41,12 @@ flowchart LR
   ESP -->|"direção"| PH
   ESP -->|"aceso ou apagado"| LR
 
-  NB <-.->|"comandos (WebSocket)<br>vídeo (MJPEG)"| ESP
+  NB <-.->|"tela (HTTP)<br>comandos (WebSocket)<br>vídeo (MJPEG)"| ESP
 ```
 
 - **Linha grossa:** energia.
 - **Linha fina:** sinal elétrico.
-- **Linha tracejada:** Wi-Fi. Os comandos vão do notebook para a placa, e o vídeo volta da placa para o notebook.
+- **Linha tracejada:** Wi-Fi. A placa entrega a tela do piloto e o vídeo, e recebe os comandos.
 
 Para mudar o diagrama, edite o texto do bloco `mermaid`. Dá para testar antes em [mermaid.live](https://mermaid.live).
 
@@ -54,11 +54,8 @@ Para mudar o diagrama, edite o texto do bloco `mermaid`. Dá para testar antes e
 
 A placa fica em soquete, a bateria em suporte e os fios em conectores removíveis. Assim, dá para trocar uma peça sem solda. As peças estão no [inventário](../eletronica/inventario-componentes.pdf).
 
-## Em aberto
-
-- **Parada garantida:** se o firmware travar, nada desliga os motores.
-- **Rede da competição:** hoje a placa cria a própria rede. Um roteador central ainda está em avaliação.
-
 ## Riscos
 
 - **Bateria sem proteção:** o grupo decidiu seguir sem BMS (17/11). Nada impede que as células descarreguem demais.
+- **Parada garantida:** se o firmware travar, nada desliga os motores.
+- **Interferência:** cinco robôs usam a mesma faixa de Wi-Fi. O robô não foi testado com outros ligados por perto.

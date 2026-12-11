@@ -49,6 +49,8 @@ const competition = new CompetitionState(renderCompetition);
 let previousPhase: Phase = 'disconnected';
 let videoState: 'inactive' | 'requested' | 'live' | 'error' = 'inactive';
 let videoResolution = '';
+let videoFps = '';
+let fpsPending = false;
 let activeHost =
   validHost(location.hostname) && !location.hostname.startsWith('127.') ? location.hostname : '192.168.4.1';
 host.value = activeHost;
@@ -123,9 +125,10 @@ function toggleScoreboard(open: boolean) {
 function requestVideo() {
   videoState = 'requested';
   videoResolution = '';
+  videoFps = '';
   video.hidden = false;
-  video.src = `http://${activeHost}/stream?session=${Date.now()}`;
-  connection.log('info', `Solicitando vídeo em http://${activeHost}/stream`);
+  video.src = `http://${activeHost}:82/stream?session=${Date.now()}`;
+  connection.log('info', `Solicitando vídeo em http://${activeHost}:82/stream`);
   renderVideo();
   renderEvents();
 }
@@ -146,9 +149,10 @@ function renderVideo() {
   statusBadge.dataset.video = live ? 'live' : failed ? 'error' : 'idle';
 
   const hudRes = element('hud-res');
-  hudRes.hidden = !videoResolution;
-  hudRes.textContent = videoResolution;
+  hudRes.textContent = [videoResolution, videoFps].filter(Boolean).join('\n');
+  hudRes.hidden = !hudRes.textContent;
   element('video-res').textContent = videoResolution || (live ? 'Ativo' : offline ? '-' : 'Indisponível');
+  element('video-fps').textContent = videoFps || '-';
 
   videoReload.disabled = connection.phase !== 'ready';
   element('video-empty').hidden = !offline && !failed;
@@ -158,6 +162,28 @@ function renderVideo() {
     ? 'Confira a ESP32-CAM e tente novamente. O canal de controle WebSocket permanece independente.'
     : 'Conecte ao robô na rede BALLOONE_G5 para iniciar o vídeo frontal e liberar a pilotagem.';
   element('video-action').textContent = failed ? 'Tentar câmera novamente' : 'Configurar conexão';
+}
+
+// O robô conta os quadros que envia e responde a média em /fps (porta 80).
+// Como o vídeo vai por TCP, o que sai do robô chega na tela.
+async function updateFps() {
+  if (videoState !== 'live' || fpsPending) return;
+  fpsPending = true;
+  try {
+    const response = await fetch(`http://${activeHost}/fps`, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(1500),
+    });
+    const fps = Number(await response.text());
+    if (response.ok && Number.isFinite(fps) && videoState === 'live') {
+      videoFps = `${fps.toFixed(1).replace('.', ',')}\u00a0FPS`; // espaço que não quebra a linha
+      renderVideo();
+    }
+  } catch {
+    /* Sem resposta: mantém o último valor. */
+  } finally {
+    fpsPending = false;
+  }
 }
 
 function updateSession(phase: Phase) {
@@ -173,6 +199,7 @@ function updateSession(phase: Phase) {
   } else if (phase === 'disconnected' || phase === 'fault') {
     videoState = 'inactive';
     videoResolution = '';
+    videoFps = '';
     video.removeAttribute('src');
     video.hidden = true;
     renderVideo();
@@ -372,6 +399,7 @@ video.addEventListener('error', () => {
   if (videoState !== 'requested' && videoState !== 'live') return;
   videoState = 'error';
   videoResolution = '';
+  videoFps = '';
   video.hidden = true;
   connection.log('error', 'Falha ao carregar fluxo de vídeo /stream');
   renderVideo();
@@ -428,3 +456,4 @@ try {
 renderCompetition();
 render();
 renderVideo();
+setInterval(updateFps, 2000);

@@ -64,7 +64,7 @@ Estes itens dizem respeito ao desenvolvimento e à entrega do projeto, e não ao
 | RNF24 | Organizacional: validação | Realizar testes antes da competição para identificar falhas de integração, gargalos de comunicação, atrasos e instabilidades de transmissão. | Seção 12 |
 | RNF25 | Organizacional: análise de falhas | Identificar perdas de conexão, falhas de componentes, pontos únicos de falha, limitações de hardware e interferências; realizar testes em cenários adversos sempre que possível. | Seções 4.1 e 13.3 |
 | RNF26 | Organizacional: documentação | Entregar código-fonte, documentação e relatório final com as decisões técnicas, registros do desenvolvimento, testes e resultados, incluindo CAD e esquemáticos conforme aplicável. | Seções 14 e 15 |
-| RNF27 | Organizacional: prazo | Entregar o relatório final até **4 de dezembro de 2026** e apresentar o Balloone funcional na competição de **5 de dezembro de 2026, às 10h**, participando dos três rounds. | Seções 14 e 17 |
+| RNF27 | Organizacional: prazo | Entregar o relatório final até **4 de dezembro de 2026** e apresentar o Balloone funcional na competição de **12 de dezembro de 2026, às 10h** (adiada; o edital diz 5 de dezembro), participando dos três rounds. | Seções 14 e 17 |
 
 ## Recomendações e critérios de qualidade
 

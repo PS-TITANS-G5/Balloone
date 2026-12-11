@@ -63,7 +63,7 @@ export function renderRttChart(svg: SVGSVGElement, samples: Sample[]) {
   const padTop = 12;
   const padBottom = 14;
   const plotH = height - padTop - padBottom;
-  const ceiling = Connection.ACK_TIMEOUT;
+  const ceiling = Connection.ROBOT_STOP;
   const recent = samples.slice(-60);
   const maxValue = Math.max(ceiling, ...recent.map(s => s.rtt));
 
@@ -75,7 +75,7 @@ export function renderRttChart(svg: SVGSVGElement, samples: Sample[]) {
     `<line class="chart-limit" x1="${padX}" y1="${limitY.toFixed(1)}" x2="${width - padX}" y2="${limitY.toFixed(1)}" />`
   );
   parts.push(
-    `<text class="chart-limit-label" x="${width - padX}" y="${Math.max(10, limitY - 3).toFixed(1)}" text-anchor="end">Watchdog ${ceiling} ms</text>`
+    `<text class="chart-limit-label" x="${width - padX}" y="${Math.max(10, limitY - 3).toFixed(1)}" text-anchor="end">Parada ${ceiling} ms</text>`
   );
 
   if (recent.length >= 2) {

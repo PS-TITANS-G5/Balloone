@@ -26,8 +26,10 @@ export class Connection {
   private pending = new Map<number, { time: number; command: Command }>();
   private heartbeat: ReturnType<typeof setInterval> | undefined;
   private timeout: ReturnType<typeof setTimeout> | undefined;
-  // Supervisão local provisória, alinhada ao watchdog de 350 ms do firmware.
-  static readonly ACK_TIMEOUT = 350;
+  // Alinhados ao firmware: sem comando por 500 ms (STOP_MS), o robô para os motores,
+  // mas a conexão continua; sem confirmação por 5 s (SESSION_MS), a conexão cai.
+  static readonly ROBOT_STOP = 500;
+  static readonly ACK_TIMEOUT = 5000;
 
   constructor(private changed: () => void) {}
 
@@ -164,16 +166,15 @@ export class Connection {
   private transmit(command: Command) {
     const socket = this.socket;
     if (!socket || socket.readyState !== WebSocket.OPEN) return;
-    if (socket.bufferedAmount > 0 || this.sequence >= 0xffffffff) {
-      this.fail('Envio congestionado ou sessão esgotada. Controle bloqueado; reconecte.');
+    if (this.sequence >= 0xffffffff) {
+      this.fail('Sessão esgotada. Controle bloqueado; reconecte.');
       return;
     }
+    // Rede lenta: pula este envio sem derrubar a conexão. O próximo ciclo, 100 ms
+    // depois, manda o comando atual; se nada for confirmado em 5 s, a conexão cai.
+    if (socket.bufferedAmount > 0) return;
     const sequence = ++this.sequence;
     this.pending.set(sequence, { time: performance.now(), command });
-    if (this.pending.size > 20) {
-      this.fail('Comandos sem confirmação. Reconecte para continuar.');
-      return;
-    }
     try {
       socket.send(`${this.token},${sequence},${command}`);
     } catch {
