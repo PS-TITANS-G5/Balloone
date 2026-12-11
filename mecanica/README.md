@@ -19,7 +19,7 @@ O conjunto estrutural fabricável é composto por exatamente **duas peças princ
    * **Encaixe da haste do balão:** Acomodação vertical para a vareta plástica do suporte pega-balão, na parte traseira.
    * **Encaixe frontal de ataque:** Suporte integrado na dianteira para fixação do espeto de churrasco.
 
-*(Nota: Foi decidido que o suporte dedicado da ESP32-CAM será modelado e posicionado em uma etapa posterior, após a impressão física destas duas peças estruturais para validação prática do ângulo de visão e espaço disponível.)*
+*(Nota: Após a impressão física das duas peças estruturais, o chassi foi montado e a ESP32-CAM foi instalada em suporte definitivo, validado nos testes de chão em 08/12 e 11/12.)*
 
 ---
 
@@ -66,7 +66,7 @@ O conjunto estrutural fabricável é composto por exatamente **duas peças princ
   * Reposicionamento do suporte das baterias 18650 para manter livre o acesso aos parafusos do rodízio dianteiro;
   * Adaptação dos furos de fixação interna para 2,6 mm visando padronização com parafusos rosca soberba;
   * Evolução do chassi para estrutura em dois níveis (base inferior com colunas + plataforma superior integrando os encaixes do balão e do ataque frontal).
-* **Próximas etapas:** Impressão 3D das duas peças estruturais, testes físicos de encaixe e modelagem do suporte da ESP32-CAM após validação presencial da montagem.
+* **Estado atual:** Peças estruturais impressas em 3D, montagem física concluída com suporte definitivo da ESP32-CAM e conjunto validado nos testes de chão (08/12 e 11/12).
 
 ---
 

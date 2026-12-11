@@ -29,7 +29,7 @@ Documento de referência geral do produto **Balloone G5**, reunindo contexto da 
   - Extremidade superior do suporte do balão: **10,0 cm** do solo (centro do balão a ~11,0 cm acima).
 - **Tração e nivelamento:** tração diferencial com 2 motores DC 3–6 V com redução e rodas emborrachadas de 63 mm + rodízio metálico dianteiro de 25 mm nivelado por ressalto na base.
 - **Manutenibilidade:** fixação padronizada com parafusos rosca soberba (furos guia 2,6 mm), espaçadores de 3–5 mm para placas, recorte *snap-in* para chave gangorra e acesso ao suporte de baterias sem obstrução.
-- **Próximo passo:** impressão 3D das duas peças, validação física de encaixe e modelagem do suporte dedicado da ESP32-CAM após teste de ângulo de visão.
+- **Estado atual:** chassi impresso em 3D, montagem física concluída com suporte definitivo da ESP32-CAM e validada em testes de chão (08/12 e 11/12).
 
 ### 2.2 Eletrônica (`eletronica/`)
 - **Controlador único:** Freenove **ESP32-WROVER-DEV v1.6** com câmera OV2640 (atende Edital §4.2 e §10.1).
@@ -42,7 +42,7 @@ Documento de referência geral do produto **Balloone G5**, reunindo contexto da 
 
 ### 2.3 Firmware (`firmware/`)
 - **Código:** `firmware/balloone/balloone.ino`, compilado via PlatformIO (`platformio.ini`).
-- **Função atual:** sobe o Access Point Wi-Fi `BALLOONE_G5` (canal 6, IP `192.168.4.1`, 1 cliente por vez), entrega a interface na **porta 80** (`/` e, de reserva, `/simples`), recebe comandos por WebSocket na **porta 81** e transmite o vídeo MJPEG em `/stream` na **porta 82** (QVGA 320×240, JPEG quality 16, ~14 FPS máx.).
+- **Função atual:** sobe o Access Point Wi-Fi `BALLOONE_G5` (canal 6, IP `192.168.4.1`, 1 cliente por vez), entrega a interface na **porta 80** (`/` e, de reserva, `/simples`) e a média de quadros em `/fps`, recebe comandos por WebSocket na **porta 81** e transmite o vídeo MJPEG em `/stream` na **porta 82** (QVGA 320×240, JPEG quality 16, ~14 FPS máx.).
 - **Segurança em software:** exige `STOP` autenticado para iniciar sessão, valida sequência estritamente crescente, recusa segundo cliente (`ERR:BUSY`) para os motores após **0,5 s** sem comandos válidos (`FAILSAFE_STOP`) e encerra a sessão após **5 s** (`FAILSAFE_TIMEOUT`).
 - **Estado atual:** motores e LED de conexão funcionando no robô montado (testado em 8/12 e 11/12).
 
@@ -55,8 +55,8 @@ Documento de referência geral do produto **Balloone G5**, reunindo contexto da 
 ### 2.5 Interface do Piloto (`interface/`)
 - **Dispositivos de operação:** **notebook** (teclado `WASD`/setas + `Espaço`/`Esc` + mouse) e **tablet ou celular** (empunhadura bimanual tátil em paisagem ou retrato), entregue pelo próprio robô em `http://192.168.4.1` (no desenvolvimento, roda via Vite em `http://127.0.0.1:5173`), **100% offline** na rede `BALLOONE_G5` (incluindo fontes WOFF2 auto-hospedadas).
 - **Identidade visual:** conformidade integral com o MIV Titans (fevereiro de 2020, detalhado em `docs/DESIGN.md`), com alternância em 1 toque entre **tema escuro** (bancada/sombra) e **tema claro de alto contraste** (operação sob sol direto às 10h na Praça Solar).
-- **Recursos operacionais:** vídeo frontal com leitura de resolução real, mira frontal vetorial opcional, recarregamento independente do vídeo, tela cheia, cronômetro de 15:00 (`R1`/`R2`/`R3`), placar do edital (+1/+2/+4), gráfico RTT ao vivo contra os 500 ms em que o robô para, log de eventos, botão rápido de reconexão manual e exportação CSV (`balloone-rtt.csv`).
-- **Qualidade:** suíte automatizada com **10 testes Playwright** (`npm test`).
+- **Recursos operacionais:** vídeo frontal com leitura de resolução real e média de FPS (`/fps`), mira frontal vetorial opcional, recarregamento independente do vídeo, tela cheia, cronômetro de 15:00 (`R1`/`R2`/`R3`), placar do edital (+1/+2/+4), gráfico RTT ao vivo contra os 500 ms em que o robô para, log de eventos, botão rápido de reconexão manual e exportação CSV (`balloone-rtt.csv`).
+- **Qualidade:** suíte automatizada com **11 testes Playwright** (`npm test`).
 
 ---
 
