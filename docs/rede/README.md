@@ -18,7 +18,7 @@ Pela rede passam três caminhos, cada um numa porta:
 
 | Porta | O que passa | Como |
 | --- | --- | --- |
-| 80 | A tela do piloto: a principal em `/` e a simples, de reserva, em `/simples` | HTTP. Os arquivos ficam gravados no firmware, compactados. |
+| 80 | A tela do piloto: a principal em `/` e a simples, de reserva, em `/simples` | HTTP. Os arquivos ficam gravados no firmware, compactados. Em `/fps`, o robô responde a média de quadros por segundo do vídeo atual, como `13.6`. |
 | 81 | Comandos | WebSocket. A interface envia o comando atual a cada 100 ms, no formato `token,número,comando`, como `balloone,15,FWD`. Os comandos são `FWD`, `BACK`, `LEFT`, `RIGHT` e `STOP`. O robô responde `ACK` ou um erro (`ERR:...`). |
 | 82 | Vídeo | MJPEG em `http://192.168.4.1:82/stream`: uma sequência de imagens JPEG, em 320×240, com no máximo cerca de 14 quadros por segundo. |
 

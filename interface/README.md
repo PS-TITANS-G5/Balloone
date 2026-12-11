@@ -12,10 +12,10 @@ O layout adapta-se automaticamente para **notebook** (teclado e mouse em tela ch
 
 - **Protocolo e segurança:** envia `token,sequência,comando` por WebSocket na porta 81 a cada 100 ms. Sem comando por 0,5 s, o firmware para os motores; sem confirmação por 5 s, a conexão cai. O movimento só é liberado após o `ACK` do `STOP` inicial.
 - **Controles:** segure os botões táteis ou use **WASD / setas**. Soltar o controle, pressionar **PARAR**, **Espaço** ou **Esc**, abrir **Conexão/Diagnóstico** ou trocar de aba envia `STOP`. Em caso de queda, a reconexão continua manual (com botão rápido **Reconectar** na barra de alerta).
-- **Câmera frontal (ESP32-CAM):** exibe o fluxo MJPEG de `http://192.168.4.1:82/stream` (porta 82) com leitura da resolução real, **Mira frontal** vetorial opcional para alinhamento do mecanismo de 25 cm, botão **Recarregar** independente do WebSocket e modo **Tela cheia**.
+- **Câmera frontal (ESP32-CAM):** exibe o fluxo MJPEG de `http://192.168.4.1:82/stream` (porta 82) com a resolução real e a média de FPS, **Mira frontal** vetorial opcional para alinhamento do mecanismo de 25 cm, botão **Recarregar** independente do WebSocket e modo **Tela cheia**.
 - **Identidade Titans e legibilidade externa:** usa exclusivamente a paleta oficial do MIV e o elmo em proporção oficial (altura em múltiplos de 5, respiro ≥ 11%, sem sombra ou transparência), com alternância em 1 toque entre **tema escuro** e **tema claro** (alto contraste para operação às 10h sob sol direto).
 - **Apoio ao round (Edital §5):** cronômetro regressivo de **15:00** com seleção de round (`R1`, `R2`, `R3`) e painel **Placar** com os valores do edital (+1 balão azul, +2 balão vermelho, +4 Balloone adversário).
-- **Diagnóstico e CSV:** em **Diagnóstico**, acompanhe RTT atual, mediana, p95, máximo, histórico gráfico contra os 500 ms em que o robô para, log de eventos da sessão e exportação em **Exportar CSV** (`balloone-rtt.csv`, últimos 200 ACK, sem credenciais). Os testes feitos estão em [`docs/rede/testes.md`](../docs/rede/testes.md).
+- **Diagnóstico e CSV:** em **Diagnóstico**, acompanhe RTT atual, mediana, p95, máximo, a média de FPS do vídeo (contada pelo robô e lida em `http://192.168.4.1/fps` a cada 2 s), histórico gráfico contra os 500 ms em que o robô para, log de eventos da sessão e exportação em **Exportar CSV** (`balloone-rtt.csv`, últimos 200 ACK, sem credenciais). Os testes feitos estão em [`docs/rede/testes.md`](../docs/rede/testes.md).
 
 ## Para quem programa a interface
 

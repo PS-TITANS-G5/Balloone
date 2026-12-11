@@ -50,7 +50,7 @@ Documento de referência geral do produto **Balloone G5**, reunindo contexto da 
 - **Topologia atual:** Wi-Fi puro em modo AP na própria ESP32-CAM (Bluetooth descartado em 03/11 para não dividir o rádio com o Wi-Fi).
 - **Protocolo de comandos (WebSocket, porta 81):** cliente envia `token,sequência,comando` (`FWD`, `BACK`, `LEFT`, `RIGHT`, `STOP`) a cada 100 ms; placa responde `ACK:seq:ms:CMD` ou `ERR:...`.
 - **Protocolo de vídeo (HTTP, porta 82):** `multipart/x-mixed-replace` (MJPEG) em `/stream`, evitando propagação de erro entre quadros perdidos.
-- **Validação:** testes feitos e não feitos em `docs/rede/testes.md`. Nenhuma medida numérica foi registrada.
+- **Validação:** testes feitos e não feitos em `docs/rede/testes.md`. O FPS ficou entre 11 e 13 (lembrado depois do teste); o atraso não foi medido.
 
 ### 2.5 Interface do Piloto (`interface/`)
 - **Dispositivos de operação:** **notebook** (teclado `WASD`/setas + `Espaço`/`Esc` + mouse) e **tablet ou celular** (empunhadura bimanual tátil em paisagem ou retrato), entregue pelo próprio robô em `http://192.168.4.1` (no desenvolvimento, roda via Vite em `http://127.0.0.1:5173`), **100% offline** na rede `BALLOONE_G5` (incluindo fontes WOFF2 auto-hospedadas).

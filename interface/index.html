@@ -282,6 +282,7 @@
             <div><dt>Último ACK</dt><dd id="ack-age">-</dd></div>
             <div><dt>Desconexões</dt><dd id="drops">0</dd></div>
             <div><dt>Vídeo</dt><dd id="video-res">-</dd></div>
+            <div><dt>FPS (média)</dt><dd id="video-fps">-</dd></div>
           </dl>
 
           <div class="chart-box">
@@ -301,7 +302,7 @@
         </div>
       </div>
 
-      <p class="diagnostics-note">ACK confirma recebimento no firmware, não o movimento físico dos motores. RTT mede ida e volta no WebSocket (porta 81). O navegador não mede taxa de quadros (FPS) nem congelamento automático do fluxo MJPEG nesta versão.</p>
+      <p class="diagnostics-note">ACK confirma recebimento no firmware, não o movimento físico dos motores. RTT mede ida e volta no WebSocket (porta 81). FPS é a média de quadros que o robô enviou desde o início do vídeo; como o vídeo vai por TCP, o que sai do robô chega na tela. Esta versão não detecta congelamento do vídeo.</p>
     </section>
 
     <noscript>Ative o JavaScript para conectar ao robô. Os comandos estão bloqueados.</noscript>

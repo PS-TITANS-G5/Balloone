@@ -812,8 +812,10 @@ main {
 .video-res {
   font-family: var(--font-mono);
   font-size: 0.75rem;
+  line-height: 1.2;
   color: var(--ink-on-dark-muted);
   font-variant-numeric: tabular-nums;
+  white-space: pre-line; /* resolução em cima, FPS embaixo */
 }
 
 .camera-tools {

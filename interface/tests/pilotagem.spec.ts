@@ -47,6 +47,20 @@ test('libera o controle após o ACK inicial, solicita vídeo e para ao soltar', 
   await expect.poll(() => commands.at(-1)).toBe(`${token},4,STOP`);
 });
 
+test('mostra a média de FPS que o robô informa em /fps', async ({ page }) => {
+  const { robot } = await openConnection(page);
+  await page.route('http://192.168.4.1/fps', route =>
+    route.fulfill({ contentType: 'text/plain', headers: { 'Access-Control-Allow-Origin': '*' }, body: '13.6' })
+  );
+  robot.send('ACK:1:0:STOP');
+  await expect(page.locator('#video-status')).toHaveText('Ao vivo');
+
+  await page.clock.runFor(2000);
+  await expect(page.locator('#hud-res')).toHaveText('320×240 13,6 FPS');
+  await page.getByRole('button', { name: 'Diagnóstico' }).click();
+  await expect(page.locator('#video-fps')).toHaveText('13,6 FPS');
+});
+
 test('informa a recusa do token e mantém o movimento bloqueado', async ({ page }) => {
   const { robot } = await openConnection(page);
   robot.send('ERR:AUTH_OR_FORMAT');
