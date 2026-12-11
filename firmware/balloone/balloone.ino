@@ -1,4 +1,4 @@
-// Balloone G5 — bancada Wi-Fi; MOTOR FISICO DESABILITADO.
+// Balloone G5 — rede Wi-Fi, comandos, video e motores.
 // ESP32 Arduino core 3.x; WebSocketsServer (Links2004); Freenove ESP32-WROVER-DEV v1.6.
 #include <WiFi.h>
 #include <WebSocketsServer.h>
@@ -43,18 +43,50 @@ char desired[8]="STOP";
 #define PCLK_GPIO_NUM 22
 
 // Pinos do esquematico (eletronica/esquematico-eletronica.pdf).
-// Ainda nao usados: os motores e o LED de conexao continuam simulados.
 #define MOTOR_IN1_PIN 13   // ponte H, motor P1
 #define MOTOR_IN2_PIN 14   // ponte H, motor P1
 #define MOTOR_IN3_PIN 32   // ponte H, motor P2
 #define MOTOR_IN4_PIN 33   // ponte H, motor P2
 #define LED_CONEXAO_PIN 2  // LED vermelho, com resistor de 330 ohms
 
-// A implementacao fisica deve impor parada no driver por mecanismo independente
-// e supervisionar seu proprio timeout. Nenhum pino de motor e acionado aqui.
+// Ajustes da montagem. Se o teste mostrar o contrario, troque 0 por 1 e grave de novo.
+#define TROCA_LADOS 0  // 0: P1 e a roda esquerda. 1: P1 e a roda direita.
+#define INVERTE_P1 0   // 1 se o motor P1 girar ao contrario
+#define INVERTE_P2 0   // 1 se o motor P2 girar ao contrario
+
+// Cada motor tem dois fios de comando na ponte H.
+// Sentido: 1 frente (fio A ligado), -1 tras (fio B ligado), 0 parado (os dois desligados).
+void driveMotor(uint8_t pinA,uint8_t pinB,int dir,bool invert){
+  if(invert)dir=-dir;
+  digitalWrite(pinA,dir>0?HIGH:LOW);
+  digitalWrite(pinB,dir<0?HIGH:LOW);
+}
+void driveWheels(int left,int right){
+  driveMotor(MOTOR_IN1_PIN,MOTOR_IN2_PIN,TROCA_LADOS?right:left,INVERTE_P1);
+  driveMotor(MOTOR_IN3_PIN,MOTOR_IN4_PIN,TROCA_LADOS?left:right,INVERTE_P2);
+}
+// LEFT e RIGHT giram no lugar: uma roda para frente e a outra para tras.
+// Em aberto: se o firmware travar, nada desliga os motores (parada garantida).
 void applyMotor(const char* cmd) {
-  if(strcmp(desired,cmd)!=0) Serial.printf("MOTOR_SIMULADO=%s\n",cmd);
+  if(strcmp(desired,cmd)!=0) Serial.printf("MOTOR=%s\n",cmd);
   snprintf(desired,sizeof(desired),"%s",cmd);
+  if(!strcmp(cmd,"FWD"))driveWheels(1,1);
+  else if(!strcmp(cmd,"BACK"))driveWheels(-1,-1);
+  else if(!strcmp(cmd,"LEFT"))driveWheels(-1,1);
+  else if(!strcmp(cmd,"RIGHT"))driveWheels(1,-1);
+  else driveWheels(0,0);
+}
+// Motivo do ultimo reset. BROWNOUT: a tensao caiu (por exemplo, quando os motores ligam).
+// PANIC ou WATCHDOG: erro ou travamento no firmware. POWERON: ligou pela chave ou pelo botao.
+const char* resetReason(){
+  switch(esp_reset_reason()){
+    case ESP_RST_POWERON: return "POWERON";
+    case ESP_RST_BROWNOUT: return "BROWNOUT";
+    case ESP_RST_PANIC: return "PANIC";
+    case ESP_RST_INT_WDT: case ESP_RST_TASK_WDT: case ESP_RST_WDT: return "WATCHDOG";
+    case ESP_RST_SW: return "SOFTWARE";
+    default: return "OUTRO";
+  }
 }
 void stopSafe(){applyMotor("STOP");armed=false;}
 void resetSession(){stopSafe();owner=NO_OWNER;hasSeq=false;lastSeq=0;lastRx=0;}
@@ -104,7 +136,11 @@ esp_err_t streamHandler(httpd_req_t* req){
   return ESP_OK;
 }
 void setup(){
+  // Antes de tudo: motores parados e LED apagado, para as rodas nao darem tranco no boot.
+  const uint8_t outputs[]={MOTOR_IN1_PIN,MOTOR_IN2_PIN,MOTOR_IN3_PIN,MOTOR_IN4_PIN,LED_CONEXAO_PIN};
+  for(uint8_t pin:outputs){pinMode(pin,OUTPUT);digitalWrite(pin,LOW);}
   Serial.begin(115200);resetSession();
+  Serial.printf("RESET=%s\n",resetReason());
   if(strlen(BALLOONE_AP_PASSWORD)<8 || strstr(BALLOONE_AP_PASSWORD,"ALTERE_") || strstr(BALLOONE_CONTROL_TOKEN,"ALTERE_")){
     Serial.println("CONFIG_INSEGURA: configure senha e token no firmware antes de iniciar");return;
   }
@@ -130,5 +166,8 @@ void loop(){
   if(owner!=NO_OWNER && (uint32_t)(millis()-lastRx)>TIMEOUT_MS){
     resetSession();Serial.println("FAILSAFE_TIMEOUT");ws.disconnect();
   }
-  ws.loop();delay(1);
+  ws.loop();
+  // LED de conexao aceso enquanto um piloto controla o robo.
+  digitalWrite(LED_CONEXAO_PIN,owner!=NO_OWNER?HIGH:LOW);
+  delay(1);
 }
