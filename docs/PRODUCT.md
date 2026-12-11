@@ -8,7 +8,7 @@ Documento de referência geral do produto **Balloone G5**, reunindo contexto da 
 
 - **Projeto:** **Balloone**, robô móvel controlado remotamente com visão frontal em primeira pessoa (FPV via ESP32-CAM), mecanismo frontal de estouro de balões e suporte traseiro para o próprio balão.
 - **Contexto:** Etapa final do Processo Seletivo Trainee 2026/2 da **Equipe de Robótica Titans** (UnB Gama – FCTE).
-- **Competição final:** **5 de dezembro de 2026, às 10h**, ao ar livre na **Praça Solar da UnB Gama – FCTE** (relatório final até **4 de dezembro de 2026**).
+- **Competição final:** **12 de dezembro de 2026, às 10h** (adiada; era 5 de dezembro), ao ar livre na **Praça Solar da UnB Gama – FCTE** (relatório final até **4 de dezembro de 2026**).
 - **Dinâmica dos rounds (Edital §5):**
   - **3 rounds** simultâneos entre os 5 grupos, com duração máxima de **15 minutos** cada.
   - **Rounds 1 e 2:** coleta de ~15 balões distribuídos pela arena (parte visível aos operadores e parte fora da linha de visão direta, exigindo navegação pela câmera) + disputa direta entre robôs.
@@ -36,26 +36,26 @@ Documento de referência geral do produto **Balloone G5**, reunindo contexto da 
 - **Atuação e sinalização (esquemático de 17/11):**
   - **Ponte H (L298N):** `IO13` (IN1), `IO14` (IN2) para motor P1; `IO32` (IN3), `IO33` (IN4) para motor P2.
   - **LED verde (alimentação):** ligado diretamente ao barramento regulado de 5 V.
-  - **LED vermelho (conexão sem fio):** `IO2` com resistor de 330 Ω, visível externamente.
+  - **LED branco (conexão sem fio):** `IO2` com resistor de 330 Ω, visível externamente. O LED vermelho previsto queimou e foi trocado.
 - **Alimentação e segurança física:** células 18650 em suporte removível, fusível, chave física gangorra liga/desliga e regulador step-down de 5 V.
 - **Montagem (Edital §10.2):** placa perfurada ou fenolite cobreada (protoboard proibida na entrega final), com placa em soquete e conectores removíveis para troca sem solda.
 
 ### 2.3 Firmware (`firmware/`)
 - **Código:** `firmware/balloone/balloone.ino`, compilado via PlatformIO (`platformio.ini`).
-- **Função atual:** sobe o Access Point Wi-Fi `BALLOONE_G5` (canal 6, IP `192.168.4.1`, 1 cliente por vez), abre servidor WebSocket na **porta 81** (comandos) e servidor HTTP MJPEG em `/stream` na **porta 80** (QVGA 320×240, JPEG quality 16, ~14 FPS máx.).
-- **Segurança em software:** exige `STOP` autenticado para iniciar sessão, valida sequência estritamente crescente, recusa segundo cliente (`ERR:BUSY`) e aciona `FAILSAFE_TIMEOUT` se ficar **> 350 ms** sem comandos válidos.
-- **Estado atual:** bancada validada em rede/vídeo; **motores e LED IO2 ainda simulados na serial** (`MOTOR_SIMULADO=...`).
+- **Função atual:** sobe o Access Point Wi-Fi `BALLOONE_G5` (canal 6, IP `192.168.4.1`, 1 cliente por vez), entrega a interface na **porta 80** (`/` e, de reserva, `/simples`), recebe comandos por WebSocket na **porta 81** e transmite o vídeo MJPEG em `/stream` na **porta 82** (QVGA 320×240, JPEG quality 16, ~14 FPS máx.).
+- **Segurança em software:** exige `STOP` autenticado para iniciar sessão, valida sequência estritamente crescente, recusa segundo cliente (`ERR:BUSY`) para os motores após **0,5 s** sem comandos válidos (`FAILSAFE_STOP`) e encerra a sessão após **5 s** (`FAILSAFE_TIMEOUT`).
+- **Estado atual:** motores e LED de conexão funcionando no robô montado (testado em 8/12 e 11/12).
 
 ### 2.4 Comunicação e Rede (`docs/rede/`)
 - **Topologia atual:** Wi-Fi puro em modo AP na própria ESP32-CAM (Bluetooth descartado em 03/11 para não dividir o rádio com o Wi-Fi).
 - **Protocolo de comandos (WebSocket, porta 81):** cliente envia `token,sequência,comando` (`FWD`, `BACK`, `LEFT`, `RIGHT`, `STOP`) a cada 100 ms; placa responde `ACK:seq:ms:CMD` ou `ERR:...`.
-- **Protocolo de vídeo (HTTP, porta 80):** `multipart/x-mixed-replace` (MJPEG) em `/stream`, evitando propagação de erro entre quadros perdidos.
-- **Validação:** plano completo de 14 ensaios (`R01`–`R14`) em `docs/rede/testes.md` e registro em `docs/rede/registro-testes.csv`.
+- **Protocolo de vídeo (HTTP, porta 82):** `multipart/x-mixed-replace` (MJPEG) em `/stream`, evitando propagação de erro entre quadros perdidos.
+- **Validação:** testes feitos e não feitos em `docs/rede/testes.md`. Nenhuma medida numérica foi registrada.
 
 ### 2.5 Interface do Piloto (`interface/`)
-- **Dispositivos de operação:** **notebook** (teclado `WASD`/setas + `Espaço`/`Esc` + mouse) e **tablet** (empunhadura bimanual tátil em paisagem ou retrato), rodando localmente via Vite (`http://127.0.0.1:5173`), **100% offline** na rede `BALLOONE_G5` (incluindo fontes WOFF2 auto-hospedadas).
+- **Dispositivos de operação:** **notebook** (teclado `WASD`/setas + `Espaço`/`Esc` + mouse) e **tablet ou celular** (empunhadura bimanual tátil em paisagem ou retrato), entregue pelo próprio robô em `http://192.168.4.1` (no desenvolvimento, roda via Vite em `http://127.0.0.1:5173`), **100% offline** na rede `BALLOONE_G5` (incluindo fontes WOFF2 auto-hospedadas).
 - **Identidade visual:** conformidade integral com o MIV Titans (fevereiro de 2020, detalhado em `docs/DESIGN.md`), com alternância em 1 toque entre **tema escuro** (bancada/sombra) e **tema claro de alto contraste** (operação sob sol direto às 10h na Praça Solar).
-- **Recursos operacionais:** vídeo frontal com leitura de resolução real, mira frontal vetorial opcional, recarregamento independente do vídeo, tela cheia, cronômetro de 15:00 (`R1`/`R2`/`R3`), placar do edital (+1/+2/+4), gráfico RTT ao vivo contra o watchdog de 350 ms, log de eventos, botão rápido de reconexão manual e exportação CSV (`balloone-rtt.csv`).
+- **Recursos operacionais:** vídeo frontal com leitura de resolução real, mira frontal vetorial opcional, recarregamento independente do vídeo, tela cheia, cronômetro de 15:00 (`R1`/`R2`/`R3`), placar do edital (+1/+2/+4), gráfico RTT ao vivo contra os 500 ms em que o robô para, log de eventos, botão rápido de reconexão manual e exportação CSV (`balloone-rtt.csv`).
 - **Qualidade:** suíte automatizada com **10 testes Playwright** (`npm test`).
 
 ---
@@ -65,6 +65,6 @@ Documento de referência geral do produto **Balloone G5**, reunindo contexto da 
 - **Requisitos do edital:** `docs/requisitos.md`
 - **Arquitetura e diagrama de blocos:** `docs/arquitetura.md`
 - **Sistema visual e MIV Titans:** `docs/DESIGN.md`
-- **Comunicação e ensaios de rede:** `docs/rede/README.md`, `docs/rede/testes.md`, `docs/rede/registro-testes.csv`
+- **Comunicação e testes:** `docs/rede/README.md`, `docs/rede/testes.md`
 - **Subsistemas:** `mecanica/README.md`, `eletronica/README.md`, `firmware/README.md`, `interface/README.md`
 - **Gestão, tarefas e atas de decisão:** Notion do Grupo 5.

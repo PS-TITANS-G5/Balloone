@@ -18,9 +18,25 @@ O projeto, a equipe e as datas estão na [página da organização](https://gith
 
 O código de comunicação fica em `firmware/` e `interface/`. Os documentos sobre comunicação ficam em `docs/rede/`. Na raiz, o `platformio.ini` configura a compilação do firmware.
 
-## Rodar a interface
+## Usar o robô
 
-Siga o [README da interface](interface/README.md) para rodar no notebook e conectar ao Balloone.
+Não precisa instalar nada: o próprio robô entrega a tela do piloto.
+
+1. **Ligar:** coloque o balão vermelho no suporte e ligue a chave. O LED verde acende.
+2. **Conectar:** no celular ou no notebook, entre no Wi-Fi `BALLOONE_G5` (senha `123456789`). Se o aparelho avisar que a rede não tem internet, mantenha a conexão. Abra [http://192.168.4.1](http://192.168.4.1), toque em **Conexão** e depois em **Conectar**. O LED branco acende quando o controle conecta.
+3. **Pilotar:** segure as setas da tela ou use **WASD** ou as setas do teclado. O robô para quando você solta, aperta **Espaço** ou **Esc**, ou troca de aba.
+
+**Se der problema:**
+
+| Problema | O que fazer |
+| --- | --- |
+| O aparelho não entra no Wi-Fi | Só cabe um aparelho por vez. Desligue o Wi-Fi do outro aparelho que está conectado ao robô. |
+| "Robô ocupado" | Outra aba ou janela já está conectada: feche-a ou toque em **Desconectar** nela. Se ela sumiu, espere 5 s. |
+| Sem vídeo | Toque em **Recarregar**. Só uma aba recebe vídeo por vez. |
+| A tela principal dá problema | Use a tela simples, de reserva: [http://192.168.4.1/simples](http://192.168.4.1/simples). |
+| O robô não responde | Desligue e ligue na chave, confira se o aparelho continua no Wi-Fi `BALLOONE_G5` e conecte de novo. |
+
+Para mudar a interface ou rodá-la no notebook, veja o [README da interface](interface/README.md).
 
 ## Palavras do GitHub
 
